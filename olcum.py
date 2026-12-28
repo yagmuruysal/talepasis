@@ -7,12 +7,12 @@ mesajlar = [
        ("Paketim hâlâ gelmedi", "kargo"),
        ("Ekran dondu, hiçbir şey yapamıyorum", "ariza"),
        ("fatruam kargoyla beraber gelmedi","fatura"),
-       ("karogyu siparşi vermedim","kargo"),
+       ("karogyu siparşi veremedim", "ariza"),
        ("kargom ve fatura farklı adreslere gitmesi gerekiyordu","kargo"),
        ("Siparişim üç gündür yolda görünüyor", "kargo"),
        ("Kartımdan iki kere para çekilmiş", "fatura"),
        ("Şifremi giriyorum ama beni içeri almıyor", "ariza"),
-       ("Kargo ücreti ne kadar?", "kargo"),
+       ("Kargo ücreti ne kadar?", "bilgi"),
        ("Faturayı şirket adına kestirebilir miyim?", "fatura"),
        ("Btuona basınca hata veriyor", "ariza"),
        ("Fiyat listenizi gönderir misiniz?", "bilgi"),
@@ -22,20 +22,44 @@ mesajlar = [
        ("faturda ismm ynlş yzlmş", "fatura"),
        ("Paket geldi ama içindeki cihaz açılmıyor", "ariza"),
        ("Sizde çalışmak istiyorum, nereye başvurabilirim?", "bilgi"),
+       ("Siparişimi iptal etmek istiyorum, vazgeçtim", "iptal"),
+       ("Ürünü iade ettim ama param hâlâ hesabıma yatmadı", "iptal"),
+       ("Sipariş vermedim ama kartımdan para çekilmiş", "fatura"),
+    ("3 gündür kargo yolda, yarına gelmeyecekse iptal edin", "iptal"),
+    ("Kulaklık bozuk geldi, iade etmek istiyorum", "iptal"),
+    ("Paket geldi ama fatura içinden çıkmadı, ürün de çalışmıyor", "ariza"),
+    ("İade ettim, param ne zaman yatar?", "iptal"),
+    ("Kargo takip sayfası açılmıyor","ariza"),
+    ("Ödeme yaparken hata verdi ama para çekildi","fatura"),
+    ("Adresimi değiştirebilir miyim?","kargo"),
+    ("Yanlış ürün göndermişsiniz","kargo"),
+    ("Kapıda ödeme var mı?","bilgi"),
 ]
-
 dogru = 0
+cevapsiz = 0
+
 for mesaj, cevap in mesajlar:
-    cikan = konu_bul_ai(mesaj)
-    
-    if cikan == cevap:
+    cikan = None
+
+    for deneme in range(3):          # en fazla 3 kez dene
+        try:
+            cikan = konu_bul_ai(mesaj)
+            break                    # cevap geldi, denemeyi bırak
+        except Exception as hata:
+            print("Tekrar deneniyor:", mesaj, "|", type(hata).__name__)
+            time.sleep(10)
+
+    if cikan is None:
+        cevapsiz = cevapsiz + 1
+        print("CEVAPSIZ:", mesaj)
+    elif cikan == cevap:
         dogru = dogru + 1
     else:
         print("YANLIŞ:", mesaj, "| beklenen:", cevap, "| çıkan:", cikan)
+
     time.sleep(5)
 
-print("Doğru:", dogru, "/", len(mesajlar))
-
+print("Doğru:", dogru, "/", len(mesajlar) - cevapsiz, "| Cevapsız:", cevapsiz)
 
 
 #"Müşteri mesajlarının konusunu bulan bir program yazdım. Önce kelime aramayla denedim, "
