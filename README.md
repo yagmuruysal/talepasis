@@ -1,45 +1,42 @@
 # Talep Asistanı
 
-Müşteri mesajını okuyup hangi ekibin çözeceğini bulan ve mağaza kurallarına
-bakarak cevap yazan küçük bir yapay zeka projesi.
+Müşteri mesajlarına mağaza kurallarına ve siparişe bakarak cevap veren,
+iadeyi insan onayına sunan küçük bir yapay zeka projesi.
 
-**Örnek:** "İade ettim, param ne zaman yatar?"
-1. Konu: `iptal`
-2. İlgili kural: Madde 4 (iade parası 7 iş günü içinde yatırılır)
-3. Müşteriye kaynağıyla birlikte cevap
+**Örnek:** "1001 numaralı siparişimi iade etmek istiyorum"
+1. Agent iade aracını seçer.
+2. Araç siparişe bakar: 8 gün önce teslim edilmiş, 14 günlük süre dolmamış.
+3. Talep onay listesine yazılır, kararı insan verir.
 
 ## Nasıl çalışır?
 
-Mesaj → konusunu bul (`asistan.py`)
+Mesaj → `agent.py` → `araclar.py` → `arama.py` (kurallar) veya `onay.py` (iade) → cevap
 
-Soru → ilgili kuralı bul (`arama.py`) → kurala bakıp cevap yaz (`cevapla.py`)
-
-İki bölüm şu an ayrı çalışıyor, henüz birbirine bağlanmadı.
-
-Konular: kargo, fatura, ariza, iptal, bilgi
+- 14 günlük iade sınırı tarifte değil, kodda kontrol edilir.
+- Agent iadeyi onaylayamaz, böyle bir aracı yoktur.
+- İade cevapları hazır cümledir, modele yazdırılmaz.
 
 ## Sonuçlar
 
-### Konu bulma (31 mesaj)
-
-| Yöntem | Doğru |
+| Ölçüm | Sonuç |
 |---|---|
-| Kelime arama | 7 / 31 |
-| Dil modeli, ilk tarif | 30 / 31 |
-| Dil modeli, yeni tarif | 31 / 31 |
+| Konu bulma, kelime arama | 7 / 31 |
+| Konu bulma, dil modeli | 31 / 31 |
+| Kural arama, doğru madde ilk sırada | 5 / 5 |
+| Agent, 10 soru x 3 tekrar | 30 / 30 |
+| Agent, ortalama süre | 11,8 sn |
+| Agent, 10 bin mesajın tahmini maliyeti | 3,48 $ |
 
-### Kural arama (cevabı belgede olan 5 soru)
+Önceki bir sınavda otomatik puan 24 / 24 iken cevaplar okununca 2 uydurma
+bulundu. Bu yüzden karne ekranında elle bulunan kusurlar ayrıca kaydediliyor.
 
-Doğru kural 5 sorunun 5'inde de ilk sırada geldi.
+## Sınırlar
 
-### Bu sonuçların sınırları
-
-- Yeni tarif bu 31 mesajdaki hatalara bakılarak yazıldı. Modelin hiç görmediği
-  mesajlarla henüz denenmedi.
-- İki tarif arasındaki fark tek mesaj, bu yüzden kesin bir iyileşme sayılmaz.
-- Mesajlar örnek olarak yazıldı, gerçek müşteri verisi değil.
-- Kelime arama yönteminde "iptal" konusu yok, o mesajları bilemiyor.
-- `kurallar.md` içindeki mağaza kuralları kurgudur.
+- Tarifler bu sorulara bakılarak düzeltildi, hiç görülmemiş sorularla denenmedi.
+- Mağaza, kurallar, siparişler ve mesajlar örnektir.
+- Agent konuşmayı hatırlamaz ve müşterinin kimliğini doğrulamaz.
+- Bazı cevaplar 20 saniyeden uzun sürüyor.
+- Konu bulma henüz agent'a bağlı değil.
 
 ## Kurulum
 
@@ -50,31 +47,12 @@ Doğru kural 5 sorunun 5'inde de ilk sırada geldi.
 
 | Komut | Ne yapar? |
 |---|---|
+| `python agent.py` | Agent'ı örnek mesajlarla dener |
+| `python onay.py` | Bekleyen iadeleri onaylatır |
+| `python agent_olcum.py` | Agent sınavını yapar |
+| `python panel.py` | Karne ekranını açar |
+| `python olcum.py` | Konu bulma sınavını yapar |
 | `python arayuz.py` | Konu bulma ekranını açar |
-| `uvicorn servis:app --reload` | API'yi başlatır: http://127.0.0.1:8000/docs |
-| `python olcum.py` | Konu bulmayı 31 mesajla ölçer |
-| `python arama.py` | Kural aramayı dener |
-| `python cevapla.py` | Kurallara bakarak cevap yazar |
-
-## Dosyalar
-
-| Dosya | Görevi |
-|---|---|
-| `asistan.py` | Mesajın konusunu bulur |
-| `arama.py` | Soruya en yakın kuralları bulur |
-| `cevapla.py` | Bulunan kurallara bakıp cevap yazar |
-| `kurallar.md` | Örnek mağaza kuralları |
-| `servis.py` | API |
-| `arayuz.py` | Gradio ekranı |
-| `depo.py` | API'ye gelen mesajları SQLite'a kaydeder |
-| `olcum.py` | Konu bulmanın doğruluğunu ölçer |
-| `maliyet.py` | Mesaj başına maliyeti hesaplar |
-
-## Sıradaki adımlar
-
-- [ ] Hiç görülmemiş 20 mesajla test
-- [ ] Yazılan cevapların kurallara uygunluğunu ölçme
-- [ ] Sipariş sorgulayan, para iadesinde insan onayı isteyen agent
-- [ ] Sonuçları gösteren dashboard
+| `uvicorn servis:app --reload` | Konu bulma API'sini başlatır |
 
 Öğrenmek için, yapay zeka desteğiyle adım adım geliştirdim.
